@@ -1,0 +1,218 @@
+{
+  "name": "Urban Store - Ingesta RAG",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "c7b98b00-fdce-4a92-ad8e-c543c8b8ffd4",
+      "name": "Iniciar ingesta"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": ".md",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "REEMPLAZAR_ID_CARPETA_DRIVE",
+            "mode": "list",
+            "cachedResultName": "Documentacion RAG"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "b0491f92-8550-4746-a47f-3ef19dd647b5",
+      "name": "Buscar documentos"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        48,
+        0
+      ],
+      "id": "ccbcff95-2929-4460-8ae7-64a383143e8a",
+      "name": "Descargar documentos"
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        240,
+        464
+      ],
+      "id": "3e76fe30-7165-46b2-a0c9-0b80c261fd7c",
+      "name": "Embeddings Cohere"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $binary.data.fileName }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        464
+      ],
+      "id": "510a3661-4dff-4433-9953-ddb9b9da6f63",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        240
+      ],
+      "id": "cf5e00e4-52f0-4f71-a368-c0b44cc521c3",
+      "name": "Guardar docs en Supabase"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        272,
+        0
+      ],
+      "id": "0ef06123-5594-4bf2-9af3-d957197223d0",
+      "name": "Procesar cada documento"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Iniciar ingesta": {
+      "main": [
+        [
+          {
+            "node": "Buscar documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar documentos": {
+      "main": [
+        [
+          {
+            "node": "Descargar documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar documentos": {
+      "main": [
+        [
+          {
+            "node": "Procesar cada documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Guardar docs en Supabase",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Guardar docs en Supabase",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar cada documento": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Guardar docs en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar docs en Supabase": {
+      "main": [
+        [
+          {
+            "node": "Procesar cada documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
