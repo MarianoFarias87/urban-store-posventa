@@ -82,6 +82,10 @@ El workflow publicado recibió un correo de prueba y lo procesó automáticament
 
 Los dos workflows JSON se entregan sin las credenciales originales y con referencias de ejemplo. Para ejecutarlos en otra cuenta es necesario configurar las credenciales, los recursos de Google y las tablas y funciones de PostgreSQL correspondientes. Se incluyen las políticas utilizadas para el RAG y una copia de los datos de prueba. El esquema SQL completo no está incluido.
 
+## Archivos del proyecto en Google Drive
+
+[Acceder a la carpeta completa del proyecto](https://drive.google.com/drive/folders/1rUMRcqL3UZtwWyQxyvfeQZMiWXoxC9t3?usp=sharing)
+
 ## 7. System Prompt
 
 ~~~~text
